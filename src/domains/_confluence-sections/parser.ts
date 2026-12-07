@@ -23,8 +23,9 @@ function cellText($: cheerio.CheerioAPI, el: AnyNode): string {
  */
 function blockText($: cheerio.CheerioAPI, node: AnyNode): string {
   const $node = $(node);
-  if ((node as { tagName?: string }).tagName === "table") {
-    return $node
+  const tables = $node.is(".table-wrap") ? $node.children("table") : $node.filter("table");
+  if (tables.length > 0) {
+    return tables
       .find("tr")
       .toArray()
       .map((tr) =>

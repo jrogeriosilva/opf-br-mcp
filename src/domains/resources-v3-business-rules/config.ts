@@ -4,7 +4,8 @@ export const resourcesV3BusinessRulesConfig = {
   specVersion: "3.1.0",
   description:
     "Regras de negócio da API de Recursos (Resources) versão 3.1.0 do Open Finance Brasil, extraídas das " +
-    "páginas Confluence de Dados Cadastrais e Transacionais (DC): Informações Gerais (visão geral do " +
+    "páginas Confluence de Dados Cadastrais e Transacionais (DC): PRD (escopo, regras de listagem e estados dos recursos), " +
+    "Informações Gerais (visão geral do " +
     "GET /resources/v3/resources, status do recurso versus status do consentimento) e " +
     "Orientações - [DC] Recursos (quando um recurso volta a ficar disponível, uso do status code de erro " +
     "apropriado quando a transmissora não retorna as informações) — esta última não é versionada e vale " +
@@ -17,6 +18,7 @@ export const resourcesV3BusinessRulesConfig = {
   interRequestDelayMs: 2000,
   retryDelaysMs: [2000, 4000, 8000, 16000],
   pages: [
+    { pageId: "2122743870", title: "Documento de Requisito do Produto (PRD) - API de Recursos v3.1.0" },
     { pageId: "1267990545", title: "Informações Gerais - [DC] Recursos - v3.1.0" },
     { pageId: "219512943", title: "Orientações - [DC] Recursos" },
     { pageId: "219480528", title: "Campos regulatórios - [DC] Recursos" },

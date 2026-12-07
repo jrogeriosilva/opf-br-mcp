@@ -9,6 +9,7 @@ export const enrollmentsV2Config: OpenApiDomainConfig = {
     "Endpoints /enrollments, /consents/{consentId}/authorise e /recurring-consents/{recurringConsentId}/authorise. " +
     "Itens type=operation (endpoints, um por método+path), type=schema (payloads) e os components " +
     "reutilizáveis alvos dos $ref: type=response, type=parameter e type=header. " +
+    "Regras de negócio da mesma versão em enrollments-v2-business-rules. " +
     "search devolve resumos; use get_item para o nó completo da spec — nas operações o campo " +
     "`refs` traz os ids dos components referenciados, prontos para get_item.",
   pathExample: "/enrollments",

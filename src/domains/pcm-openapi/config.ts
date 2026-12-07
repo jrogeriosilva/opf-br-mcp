@@ -1,18 +1,9 @@
-// ATENÇÃO: a spec da PCM só existe no feature branch `feature/correct-paths` do
-// repo pcm-specs (fonte indicada como oficial) — `main` traz arquivos mais
-// antigos (PCM-v390/PCM-v310). Como branch é ref mutável e some quando mergeado,
-// a URL fixa o commit: se o branch for removido, o SHA continua resolvendo.
-// Sem isso a extração passaria a falhar e o server serviria cache stale
-// indefinidamente. Reavaliar/atualizar o SHA quando a spec for promovida a main.
+// O Portal (página 1062141953) indica o arquivo PCM-current.openapi.yaml de
+// feature/correct-paths. O commit da publicação 2026D fixa o conteúdo servido.
 export const pcmOpenapiConfig = {
   specName: "pcm",
-  // A spec da PCM declara `info.version: 1.0.0`, um placeholder que nunca muda —
-  // a versão real da PCM vai no campo `openapi:` (3.9.2 neste commit), fora do
-  // padrão. Identificar pelo commit é o único rótulo verificável — e deixa
-  // explícito, em list_domains, que este domínio está congelado no SHA.
-  // Não mover o pin sem checar o conteúdo: o head atual do branch (48e7632) troca
-  // `openapi: 3.9.2` por `3.0.0`, ou seja, apaga o único sinal de versão da PCM.
-  specVersion: "commit 8a7f7b0",
-  url: "https://raw.githubusercontent.com/OpenBanking-Brasil/pcm-specs/8a7f7b03ddfab7eaf97bcfe68e67fac22a5eeb68/PCM-current.openapi.yaml",
+  // info.version é 1.0.0 e openapi: 3.0.1 identifica o formato do arquivo.
+  specVersion: "2026D (commit 8513038)",
+  url: "https://raw.githubusercontent.com/OpenBanking-Brasil/pcm-specs/8513038197f2dec0b02eb13a1d816eb966eba6c5/PCM-current.openapi.yaml",
   retryDelaysMs: [2000, 4000, 8000, 16000],
 };

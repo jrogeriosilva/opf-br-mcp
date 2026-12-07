@@ -19,7 +19,10 @@ describe("pcmOpenapiDomain", () => {
   });
 
   it("search devolve resumos sem detail, mas com id", () => {
-    const results = pcmOpenapiDomain.search(fixtureData(), undefined, { method: "POST" });
+    const results = pcmOpenapiDomain.search(fixtureData(), undefined, {
+      method: "POST",
+      path: "/report-api/v1/private/report/",
+    });
     expect(results).toHaveLength(1);
     expect(results[0].id).toBe("pcm:POST /report-api/v1/private/report/");
     expect(results[0]).not.toHaveProperty("detail");
@@ -27,7 +30,10 @@ describe("pcmOpenapiDomain", () => {
 
   it("filtro path e schema funcionam", () => {
     expect(
-      pcmOpenapiDomain.search(fixtureData(), undefined, { path: "{fapiInteractonId}" })
+      pcmOpenapiDomain.search(fixtureData(), undefined, {
+        method: "GET",
+        path: "/report-api/v1/private/report/",
+      })
     ).toHaveLength(1);
     const schemas = pcmOpenapiDomain.search(fixtureData(), undefined, { schema: "reportmodel" });
     expect(schemas.map((s) => s.name)).toContain("ReportModel");
@@ -37,5 +43,15 @@ describe("pcmOpenapiDomain", () => {
     const item = pcmOpenapiDomain.getItem(fixtureData(), "pcm:schema:ReportModel");
     expect(item).not.toBeNull();
     expect(item!.detail).toHaveProperty("properties");
+  });
+
+  it("resolve o schema do reporte de autorização CIBA", () => {
+    const data = fixtureData();
+    const [summary] = pcmOpenapiDomain.search(data, undefined, { path: "/ciba/client/bc-authorize" });
+    expect(summary.id).toBe("pcm:POST /report-api/v2/ciba/client/bc-authorize");
+    const operation = pcmOpenapiDomain.getItem(data, summary.id);
+    expect(operation?.refs).toContain("pcm:schema:CibaBcAuthorize");
+    expect(pcmOpenapiDomain.getItem(data, "pcm:schema:CibaBcAuthorize")?.detail)
+      .toHaveProperty("properties.authReqId");
   });
 });

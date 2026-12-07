@@ -1,4 +1,4 @@
-openapi: 3.9.2
+openapi: 3.0.1
 info:
   title: PCM-Openapi
   version: 1.0.0
@@ -9,12 +9,25 @@ paths:
       description: Inclusão de reportes na plataforma.
       tags:
         - Private
-  /report-api/v1/private/report/{fapiInteractonId}:
+  /report-api/v1/private/report/8b74b673-272c-48ce-8967-fd34ca85a45a:
     get:
       summary: Consulta um report
       description: Consulta de um reporte específico por identificador.
       tags:
         - Private
+  /report-api/v2/ciba/client/bc-authorize:
+    post:
+      summary: Inclusão de report CIBA para autorização
+      tags:
+        - Ciba API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/CibaBcAuthorize'
 components:
   schemas:
     ReportModel:
@@ -24,4 +37,9 @@ components:
         - reportId
       properties:
         reportId:
+          type: string
+    CibaBcAuthorize:
+      type: object
+      properties:
+        authReqId:
           type: string

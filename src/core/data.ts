@@ -5,7 +5,7 @@ import { PACKAGE_VERSION } from "./version.js";
 export interface DomainDataResult {
   data: DomainData;
   extractedAt: string;
-  /** true = a extração falhou e estamos servindo cache expirado. */
+  /** true = a atualização falhou e estamos servindo o cache anterior. */
   stale: boolean;
 }
 
@@ -14,7 +14,8 @@ export async function getDomainData(
   force = false,
   ctx?: ExtractContext
 ): Promise<DomainDataResult> {
-  const cached = readCache(domain.id);
+  const previous = readCache(domain.id);
+  const cached = previous?.data.items.length ? previous : null;
   if (
     !force &&
     cached &&
@@ -25,6 +26,9 @@ export async function getDomainData(
   }
   try {
     const data = await domain.extract(ctx);
+    if (data.items.length === 0) {
+      throw new Error(`A extração do domínio ${domain.id} não retornou itens`);
+    }
     const entry = writeCache(domain.id, data, PACKAGE_VERSION);
     return { data, extractedAt: entry.extractedAt, stale: false };
   } catch (err) {

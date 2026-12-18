@@ -37,7 +37,8 @@
     "build": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "prepack": "npm run build && npm test"
+    "prepack": "npm run build && npm test",
+    "audit:domains": "vite-node --script scripts/audit/cli.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.0",
@@ -53,6 +54,7 @@
     "husky": "^9.1.7",
     "tsup": "^8.0.0",
     "typescript": "^5.5.0",
+    "vite-node": "^3.2.4",
     "vitest": "^3.0.0"
   }
 }

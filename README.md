@@ -170,6 +170,28 @@ npm run typecheck  # tsc --noEmit
 npm run build      # tsup → dist/
 ```
 
+### Auditoria local de versões
+
+Execute sob demanda na raiz do projeto com as dependências de desenvolvimento instaladas.
+
+```bash
+npm run --silent audit:domains
+npm run --silent audit:domains -- --domain accounts-v2-openapi
+```
+
+O comando consulta as fontes oficiais dos domínios com `specVersion` e escreve
+um relatório JSON na saída padrão. Cada domínio traz a versão configurada e
+uma lista de evidências com situação e URL. A auditoria preserva as configurações
+e o cache do MCP. Uma versão disponível ainda exige revisão de vigência.
+
+O código de saída 0 indica que a consulta terminou, inclusive quando há novidades.
+O código 2 indica que alguma verificação ficou inconclusiva e o relatório pode
+ser parcial. O código 1 indica falha de execução ou argumentos inválidos.
+Para a auditoria completa, incluindo fontes sem versão e análise de conteúdo,
+siga a [skill de auditoria](.agents/skills/auditar-dominios/SKILL.md).
+
+### Hooks do Git
+
 Os hooks versionados em `.husky/` são gerenciados pelo
 [Husky](https://typicode.github.io/husky/) e ativados pelo script `prepare` durante
 `npm install` ou `npm ci`. Para ativá-los em um clone com dependências já instaladas,

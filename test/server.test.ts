@@ -342,6 +342,27 @@ describe("opf-br-mcp server", () => {
     expect(readCache("mqd")).toEqual(cached);
   });
 
+  it("refresh preserva o cache quando a fonte responde sem itens", async () => {
+    const domain = "limites-por-endpoint";
+    const cached = writeCache(domain, { items: [{ id: "anterior" }] }, PACKAGE_VERSION);
+    const fetch = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ body: { view: { value: "<p>Sem tabelas.</p>" } } }),
+    }));
+    vi.stubGlobal("fetch", fetch);
+
+    const client = await connectedClient();
+    const parsed = JSON.parse(
+      firstText(await client.callTool({ name: "refresh", arguments: { domain } }))
+    );
+
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(parsed.atualizados[domain]).toBe(
+      `erro: atualização falhou; cache anterior preservado (extraído em ${cached.extractedAt})`
+    );
+    expect(readCache(domain)).toEqual(cached);
+  });
+
   it("refresh no portal explica que domínio live não tem cache", async () => {
     const client = await connectedClient();
     const result = await client.callTool({ name: "refresh", arguments: { domain: "portal" } });

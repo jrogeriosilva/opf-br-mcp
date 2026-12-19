@@ -106,7 +106,11 @@ export const pcmDomain: ExtractedDomain = {
         pcmConfig.retryDelaysMs,
         ctx?.signal
       );
-      pages.push({ pageId: page.pageId, title: page.title, url, fields: parseAdditionalInfoTables(html) });
+      const fields = parseAdditionalInfoTables(html);
+      if (!fields.some((field) => field.campo?.trim())) {
+        throw new Error(`A página ${page.pageId} ("${page.title}") não retornou campos de additionalInfo`);
+      }
+      pages.push({ pageId: page.pageId, title: page.title, url, fields });
     }
     ctx?.onProgress?.(total, total);
     return { items: buildItems(pages) };

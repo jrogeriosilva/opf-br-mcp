@@ -97,7 +97,11 @@ export function createConfluenceSectionsDomain(config: ConfluenceSectionsConfig)
           config.retryDelaysMs,
           ctx?.signal
         );
-        pages.push({ pageId: page.pageId, title: page.title, url, sections: parseSections(html) });
+        const sections = parseSections(html);
+        if (!sections.some((section) => section.content.trim())) {
+          throw new Error(`A página ${page.pageId} ("${page.title}") não retornou conteúdo textual`);
+        }
+        pages.push({ pageId: page.pageId, title: page.title, url, sections });
       }
       ctx?.onProgress?.(total, total);
       return { items: buildItems(pages) };

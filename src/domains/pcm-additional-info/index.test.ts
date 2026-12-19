@@ -1,8 +1,20 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { DomainData } from "../../core/types.js";
 import { buildItems, definicaoSnippet, pcmDomain } from "./index.js";
 import { parseAdditionalInfoTables } from "./parser.js";
+
+vi.mock("./config.js", () => ({
+  pcmConfig: {
+    confluenceBaseUrl: "https://example.test",
+    interRequestDelayMs: 0,
+    retryDelaysMs: [],
+    pages: [
+      { pageId: "41", title: "Pagamentos" },
+      { pageId: "42", title: "Contas" },
+    ],
+  },
+}));
 
 const html = readFileSync(new URL("../../../test/fixtures/pcm-page.html", import.meta.url), "utf8");
 const daHtml = readFileSync(new URL("../../../test/fixtures/pcm-da-page.html", import.meta.url), "utf8");
@@ -22,6 +34,21 @@ function fixtureData(): DomainData {
 }
 
 describe("pcmDomain", () => {
+  it.each([
+    "<h2>Contas</h2>",
+    "<table><tr><th>Campo</th></tr><tr><td> </td></tr></table>",
+  ])("rejeita a extração parcial quando uma página não produz campos válidos (%j)", async (segunda) => {
+    const page = (value: string) => Response.json({ body: { view: { value } } });
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(page(html))
+      .mockResolvedValueOnce(page(segunda)));
+    try {
+      await expect(pcmDomain.extract()).rejects.toThrow(/42.*Contas/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("gera ids estáveis pageId:slug-do-campo", () => {
     const data = fixtureData();
     expect(data.items.map((i) => i.id)).toEqual([

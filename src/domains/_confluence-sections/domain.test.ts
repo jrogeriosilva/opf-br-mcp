@@ -1,5 +1,9 @@
-import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readCache } from "../../core/cache.js";
+import { getDomainData } from "../../core/data.js";
 import type { DomainData } from "../../core/types.js";
 import {
   buildItems,
@@ -112,6 +116,55 @@ describe("createConfluenceSectionsDomain", () => {
     expect(domain.search(data, "vinculo dispositivo")).toHaveLength(1);
     expect(domain.search(data, "vinculo inexistente")).toEqual([]);
     expect(domain.search(data, undefined, { heading: "vinculo" })).toHaveLength(1);
+  });
+});
+
+describe("integridade da extração de várias páginas", () => {
+  const duasPaginas = createConfluenceSectionsDomain({
+    ...testConfig,
+    pages: [
+      { pageId: "41", title: "Primeira" },
+      { pageId: "42", title: "Segunda" },
+    ],
+  });
+  let dir: string;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "opf-sections-"));
+    vi.stubEnv("XDG_CACHE_HOME", dir);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  function simularPaginas(segunda: string) {
+    const resposta = (value: string) => Response.json({ body: { view: { value } } });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(resposta(html)).mockResolvedValueOnce(resposta(segunda))
+    );
+  }
+
+  it.each(["", "<h2>Sem conteúdo</h2>"])(
+    "rejeita a segunda página sem texto (%j) e não grava cache parcial",
+    async (segunda) => {
+      simularPaginas(segunda);
+      await expect(getDomainData(duasPaginas)).rejects.toThrow(/42/);
+      expect(readCache(duasPaginas.id)).toBeNull();
+    }
+  );
+
+  it("preserva o cache completo e devolve stale quando uma página fica vazia", async () => {
+    simularPaginas(html);
+    const anterior = await getDomainData(duasPaginas);
+    const cache = readCache(duasPaginas.id);
+
+    simularPaginas("");
+    expect(await getDomainData(duasPaginas, true)).toEqual({ ...anterior, stale: true });
+    expect(readCache(duasPaginas.id)).toEqual(cache);
   });
 });
 

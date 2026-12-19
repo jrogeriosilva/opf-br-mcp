@@ -20,6 +20,45 @@ const paymentsV5Yaml = readFileSync(
 );
 
 describe("parseOpenApiSpec", () => {
+  it("herda parâmetros do path e aplica sobrescritas por nome e localização só na operação", () => {
+    const [get, post] = parseOpenApiSpec(`
+paths:
+  /contas:
+    parameters:
+      - { $ref: '#/components/parameters/Token' }
+      - { name: token, in: query }
+      - { name: page, in: query }
+      - { $ref: '#/components/parameters/Trace' }
+    get:
+      parameters:
+        - { name: token, in: header, required: true }
+        - { $ref: '#/components/parameters/Page' }
+    post: {}
+components:
+  parameters:
+    Token: { $ref: '#/components/parameters/TokenHeader' }
+    TokenHeader: { name: token, in: header }
+    Page: { name: page, in: query, required: true }
+    Trace: { name: trace, in: header }
+`, "api");
+    const trace = { $ref: "#/components/parameters/Trace" };
+    const tokenQuery = { name: "token", in: "query" };
+    expect(get.detail).toHaveProperty("parameters", [
+      tokenQuery,
+      trace,
+      { name: "token", in: "header", required: true },
+      { $ref: "#/components/parameters/Page" },
+    ]);
+    expect(get.refs).toEqual(["api:parameter:Trace", "api:parameter:Page"]);
+    expect(post.detail).toHaveProperty("parameters", [
+      { $ref: "#/components/parameters/Token" },
+      tokenQuery,
+      { name: "page", in: "query" },
+      trace,
+    ]);
+    expect(post.refs).toEqual(["api:parameter:Token", "api:parameter:Trace"]);
+  });
+
   it("gera um item por operação e por schema", () => {
     const items = parseOpenApiSpec(yamlText, "payments");
     expect(items.map((i) => i.id)).toEqual([

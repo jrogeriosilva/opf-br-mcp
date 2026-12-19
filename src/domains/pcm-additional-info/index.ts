@@ -1,6 +1,7 @@
+import { disambiguatePageIds, pageItemId } from "../../core/confluence-ids.js";
 import { sleep } from "../../core/http.js";
 import type { DomainData, ExtractedDomain, Item } from "../../core/types.js";
-import { matchesQuery, normalize } from "../../core/text.js";
+import { hasVisibleText, matchesQuery, normalize } from "../../core/text.js";
 import { pcmConfig } from "./config.js";
 import { fetchConfluencePage } from "../../core/confluence.js";
 import { parseAdditionalInfoTables, type PcmField } from "./parser.js";
@@ -45,31 +46,18 @@ function summarizePcm(item: PcmItem): Item {
   return summary as Item;
 }
 
-function slugify(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 export function buildItems(pages: PcmPage[]): Item[] {
   const items: Item[] = [];
-  const seen = new Map<string, number>();
   for (const page of pages) {
     for (const field of page.fields) {
-      const base = `${page.pageId}:${slugify(String(field.campo ?? ""))}`;
-      const count = (seen.get(base) ?? 0) + 1;
-      seen.set(base, count);
-      const id = count > 1 ? `${base}-${count}` : base;
       items.push({
         ...field,
-        id,
+        id: pageItemId(page.pageId, String(field.campo ?? "")),
         page: { pageId: page.pageId, title: page.title, url: page.url },
       });
     }
   }
+  disambiguatePageIds(items);
   return items;
 }
 
@@ -107,7 +95,7 @@ export const pcmDomain: ExtractedDomain = {
         ctx?.signal
       );
       const fields = parseAdditionalInfoTables(html);
-      if (!fields.some((field) => field.campo?.trim())) {
+      if (!fields.some((field) => hasVisibleText(field.campo ?? ""))) {
         throw new Error(`A página ${page.pageId} ("${page.title}") não retornou campos de additionalInfo`);
       }
       pages.push({ pageId: page.pageId, title: page.title, url, fields });

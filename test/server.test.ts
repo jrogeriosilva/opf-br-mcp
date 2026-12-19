@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -340,6 +340,16 @@ describe("opf-br-mcp server", () => {
       `erro: atualização falhou; cache anterior preservado (extraído em ${cached.extractedAt})`
     );
     expect(readCache("mqd")).toEqual(cached);
+  });
+
+  it("refresh informa erro de gravação mesmo quando a extração teve sucesso", async () => {
+    const domain = "payments-v5-openapi";
+    mkdirSync(join(dir, "opf-br-mcp", domain + ".json"), { recursive: true });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("paths: { /pix: { get: {} } }")));
+    const client = await connectedClient();
+    const result = await client.callTool({ name: "refresh", arguments: { domain } });
+    expect(JSON.parse(firstText(result)).atualizados[domain]).toMatch(/^erro: .*gravar o cache/);
+    expect(readdirSync(join(dir, "opf-br-mcp"))).toEqual([domain + ".json"]);
   });
 
   it("refresh preserva o cache quando a fonte responde sem itens", async () => {

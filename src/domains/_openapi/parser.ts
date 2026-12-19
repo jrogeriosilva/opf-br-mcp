@@ -43,6 +43,23 @@ function refsOf(node: unknown, specName: string): string[] {
   return [...out];
 }
 
+/** Resolve referências locais só para comparar a identidade, preservando o $ref no detalhe. */
+function parameterKey(parameter: Record<string, unknown>, spec: OpenApiSpec): unknown {
+  const seen = new Set<string>();
+  while (typeof parameter.$ref === "string") {
+    const ref = parameter.$ref;
+    const match = REF_PATTERN.exec(ref);
+    if (match?.[1] !== "parameters" || seen.has(ref)) return ref;
+    const target = spec.components?.parameters?.[match[2]];
+    if (!target) return ref;
+    seen.add(ref);
+    parameter = target;
+  }
+  return typeof parameter.name === "string" && typeof parameter.in === "string"
+    ? `${parameter.in}:${parameter.name}`
+    : parameter;
+}
+
 export function parseOpenApiSpec(yamlText: string, specName: string): Item[] {
   const parsed: unknown = parse(yamlText);
   // Uma resposta 200 que não é a spec — página de erro, redirect para login, YAML
@@ -67,6 +84,13 @@ export function parseOpenApiSpec(yamlText: string, specName: string): Item[] {
     for (const method of HTTP_METHODS) {
       const op = pathItem[method] as Record<string, unknown> | undefined;
       if (!op) continue;
+      let detail = op;
+      if (Array.isArray(pathItem.parameters) && pathItem.parameters.length > 0) {
+        const own = Array.isArray(op.parameters) ? op.parameters : [];
+        const overrides = new Set(own.map((p) => parameterKey(p, spec)));
+        const inherited = pathItem.parameters.filter((p) => !overrides.has(parameterKey(p, spec)));
+        detail = { ...op, parameters: [...inherited, ...own] };
+      }
       items.push({
         id: `${specName}:${method.toUpperCase()} ${path}`,
         type: "operation",
@@ -75,8 +99,8 @@ export function parseOpenApiSpec(yamlText: string, specName: string): Item[] {
         summary: op.summary ?? null,
         description: op.description ?? null,
         tags: op.tags ?? [],
-        refs: refsOf(op, specName),
-        detail: op,
+        refs: refsOf(detail, specName),
+        detail,
       });
     }
   }

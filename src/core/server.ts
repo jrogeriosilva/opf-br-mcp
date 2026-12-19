@@ -321,7 +321,11 @@ export function createServer(refreshBudgetMs: number = REFRESH_BUDGET_MS): McpSe
           continue;
         }
         try {
-          const { data, stale, extractedAt } = await getDomainData(d, true, extractContext(extra));
+          const { data, stale, extractedAt, cacheWriteFailed } = await getDomainData(d, true, extractContext(extra));
+          if (cacheWriteFailed) {
+            report[d.id] = "erro: extração concluída, mas não foi possível gravar o cache";
+            continue;
+          }
           report[d.id] = stale
             ? `erro: atualização falhou; cache anterior preservado (extraído em ${extractedAt})`
             : `ok: ${data.items.length} itens`;

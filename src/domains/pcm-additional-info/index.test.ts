@@ -37,6 +37,7 @@ describe("pcmDomain", () => {
   it.each([
     "<h2>Contas</h2>",
     "<table><tr><th>Campo</th></tr><tr><td> </td></tr></table>",
+    "<table><tr><th>Campo</th></tr><tr><td>&#8203;</td></tr></table>",
   ])("rejeita a extração parcial quando uma página não produz campos válidos (%j)", async (segunda) => {
     const page = (value: string) => Response.json({ body: { view: { value } } });
     vi.stubGlobal("fetch", vi.fn()
@@ -47,6 +48,18 @@ describe("pcmDomain", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it.each([
+    { nomes: ["Regra", "Regra", "Regra 2"], ids: ["42:regra", "42:regra-3", "42:regra-2"] },
+    { nomes: ["Regra", "Regra 2", "Regra"], ids: ["42:regra", "42:regra-2", "42:regra-3"] },
+  ])("preserva o sufixo original e resolve cada ocorrência de $nomes", ({ nomes, ids }) => {
+    const [field] = parseAdditionalInfoTables(html);
+    const fields = nomes.map((campo, i) => ({ ...field, campo, definicao: String(i) }));
+    const items = buildItems([{ pageId: "42", title: "PCM", url: "u", fields }]);
+    const results = pcmDomain.search({ items });
+    expect(results.map((item) => item.id)).toEqual(ids);
+    expect(results.map(({ id }) => pcmDomain.getItem({ items }, id)?.definicao)).toEqual(["0", "1", "2"]);
   });
 
   it("gera ids estáveis pageId:slug-do-campo", () => {

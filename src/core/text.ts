@@ -14,3 +14,8 @@ export function matchesQuery(haystack: string, query: string): boolean {
     .filter(Boolean)
     .every((term) => h.includes(normalize(term)));
 }
+
+/** Ignora espaços, marcas invisíveis do Confluence e separadores de células vazias. */
+export function hasVisibleText(value: string): boolean {
+  return /[^\s\p{Cf}|]/u.test(value);
+}

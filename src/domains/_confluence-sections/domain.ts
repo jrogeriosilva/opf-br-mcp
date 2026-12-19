@@ -1,8 +1,9 @@
+import { disambiguatePageIds, pageItemId } from "../../core/confluence-ids.js";
 import { sleep } from "../../core/http.js";
 import { fetchConfluencePage } from "../../core/confluence.js";
 import { FILTER_SETS } from "../../core/filter-sets.js";
 import type { DomainData, ExtractedDomain, Item } from "../../core/types.js";
-import { matchesQuery, normalize } from "../../core/text.js";
+import { hasVisibleText, matchesQuery, normalize } from "../../core/text.js";
 import { parseSections, type ConfluenceSection } from "./parser.js";
 
 const SNIPPET_LEN = 200;
@@ -37,26 +38,12 @@ interface ConfluenceSectionItem extends Item {
   page: { pageId: string; title: string; url: string };
 }
 
-function slugify(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 export function buildItems(pages: ConfluencePageSections[]): Item[] {
   const items: Item[] = [];
-  const seen = new Map<string, number>();
   for (const page of pages) {
     for (const section of page.sections) {
-      const base = `${page.pageId}:${slugify(section.heading)}`;
-      const count = (seen.get(base) ?? 0) + 1;
-      seen.set(base, count);
-      const id = count > 1 ? `${base}-${count}` : base;
       items.push({
-        id,
+        id: pageItemId(page.pageId, section.heading),
         heading: section.heading,
         level: section.level,
         content: section.content,
@@ -64,6 +51,7 @@ export function buildItems(pages: ConfluencePageSections[]): Item[] {
       });
     }
   }
+  disambiguatePageIds(items);
   return items;
 }
 
@@ -98,7 +86,7 @@ export function createConfluenceSectionsDomain(config: ConfluenceSectionsConfig)
           ctx?.signal
         );
         const sections = parseSections(html);
-        if (!sections.some((section) => section.content.trim())) {
+        if (!sections.some((section) => hasVisibleText(section.content))) {
           throw new Error(`A página ${page.pageId} ("${page.title}") não retornou conteúdo textual`);
         }
         pages.push({ pageId: page.pageId, title: page.title, url, sections });

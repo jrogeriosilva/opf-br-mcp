@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { DomainData } from "./types.js";
@@ -65,8 +65,17 @@ export function writeCache(domainId: string, data: DomainData, packageVersion: s
   mkdirSync(cacheDir(), { recursive: true });
   const finalPath = cachePath(domainId);
   const tmpPath = `${finalPath}.${process.pid}.tmp`;
-  writeFileSync(tmpPath, JSON.stringify(entry));
-  renameSync(tmpPath, finalPath);
+  try {
+    writeFileSync(tmpPath, JSON.stringify(entry));
+    renameSync(tmpPath, finalPath);
+  } catch (err) {
+    try {
+      unlinkSync(tmpPath);
+    } catch {
+      // Preserva o erro original mesmo se o temporário não chegou a ser criado.
+    }
+    throw err;
+  }
   return entry;
 }
 

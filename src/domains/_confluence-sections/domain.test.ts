@@ -42,6 +42,17 @@ describe("createConfluenceSectionsDomain", () => {
     expect(domain.id).toBe("test-sections");
   });
 
+  it.each([
+    { nomes: ["Regra", "Regra", "Regra 2"], ids: ["42:regra", "42:regra-3", "42:regra-2"] },
+    { nomes: ["Regra", "Regra 2", "Regra"], ids: ["42:regra", "42:regra-2", "42:regra-3"] },
+  ])("preserva o sufixo original e resolve cada ocorrência de $nomes", ({ nomes, ids }) => {
+    const sections = nomes.map((heading, i) => ({ heading, level: 2, content: String(i) }));
+    const items = buildItems([{ pageId: "42", title: "Regras", url: "u", sections }]);
+    const results = domain.search({ items });
+    expect(results.map((item) => item.id)).toEqual(ids);
+    expect(results.map(({ id }) => domain.getItem({ items }, id)?.content)).toEqual(["0", "1", "2"]);
+  });
+
   it("desambigua headings repetidos no id", () => {
     const ids = buildItems([
       { pageId: "42", title: "Processamento", url: "http://x", sections: parseSections(html) },
@@ -148,7 +159,7 @@ describe("integridade da extração de várias páginas", () => {
     );
   }
 
-  it.each(["", "<h2>Sem conteúdo</h2>"])(
+  it.each(["", "<h2>Sem conteúdo</h2>", "<p>&#8203;</p>"])(
     "rejeita a segunda página sem texto (%j) e não grava cache parcial",
     async (segunda) => {
       simularPaginas(segunda);

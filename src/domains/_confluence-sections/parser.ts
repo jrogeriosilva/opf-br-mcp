@@ -49,6 +49,14 @@ function blockText($: cheerio.CheerioAPI, node: AnyNode): string {
 export function parseSections(html: string): ConfluenceSection[] {
   const $ = cheerio.load(html);
   $("style, script").remove();
+  // No layout em colunas, o heading e as etapas podem ficar em células distintas.
+  // Remova apenas os contêineres de layout, mantendo os blocos na ordem de leitura.
+  for (const selector of [".innerCell", ".cell", ".columnLayout"]) {
+    $(".contentLayout2").find(selector).each((_, node) => {
+      $(node).replaceWith($(node).contents());
+    });
+  }
+  $(".contentLayout2 ol > li").before("\n");
   const sections: ConfluenceSection[] = [];
 
   const headings = $(HEADING_SELECTOR).toArray();

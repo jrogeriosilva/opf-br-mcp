@@ -6,7 +6,7 @@ export const pcmOpenapiDomain = createOpenApiDomain({
   title: `PCM — spec OpenAPI ${pcmOpenapiConfig.specVersion}`,
   description:
     "Spec OpenAPI oficial da PCM (Plataforma de Coleta de Métricas) do Open Finance Brasil — a faceta swagger. " +
-    "Cobre os endpoints de reporte (report-api v1/v2), hybrid-flow, CIBA, opendata, consents/stock, " +
+    "Cobre os endpoints de reporte (report-api v1/v2), hybrid-flow, CIBA (incluindo bc-authorize de client e server), opendata, consents/stock, " +
     "credit-portabilities, payments/status e token. Itens type=operation (um por método+path), " +
     "type=schema (payloads) e type=response (components reutilizáveis, alvos dos $ref). " +
     "Na consulta GET /report-api/v1/private/report/…, a spec 2026D publica um UUID fixo no caminho " +

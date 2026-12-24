@@ -47,4 +47,29 @@ describe("parseSections", () => {
     expect(sections[0].content).toBe("Texto útil.");
     expect(sections[1].content).toBe("Conteúdo da seção.");
   });
+
+  it("mantém as etapas da Jornada Otimizada na seção anterior ao mudar de coluna", () => {
+    const sections = parseSections(`
+      <div class="contentLayout2">
+        <div class="columnLayout fixed-width">
+          <div class="cell normal"><div class="innerCell">
+            <p>Introdução</p><h2>Renovação</h2><p>Fluxo</p>
+          </div></div>
+        </div>
+        <div class="columnLayout two-equal">
+          <div class="cell normal"><div class="innerCell"><span><img src="fluxo.png"></span></div></div>
+          <div class="cell normal"><div class="innerCell">
+            <ol><li><p>Chamar POST /token.</p></li><li><p>Validar consentimento.</p></li></ol>
+          </div></div>
+        </div>
+        <div class="columnLayout fixed-width">
+          <div class="cell normal"><div class="innerCell"><h2>Gestão</h2><p>Revogar.</p></div></div>
+        </div>
+      </div>`);
+    expect(sections.map((s) => s.content)).toEqual([
+      "Introdução",
+      "Fluxo\n\nChamar POST /token.\nValidar consentimento.",
+      "Revogar.",
+    ]);
+  });
 });

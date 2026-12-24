@@ -4,7 +4,7 @@ export const mqdConfig = {
   description:
     "Conhecimento regulatório do Motor de Qualidade de Dados (MQD) do Open Finance Brasil, " +
     "extraído das páginas Confluence de especificação técnica, arquitetura (incluindo proxy reverso " +
-    "e fluxos de envio de resultados, atualização de configuração, validação e receptora), " +
+    "e fluxos de envio de resultados, atualização de configuração, validação, transmissora e receptora), " +
     "documentação da API, instalação, endpoints validados, FAQ e troubleshooting. Cada item é uma " +
     "seção (heading) de uma página. search devolve um snippet do conteúdo; use get_item para o " +
     "texto completo da seção. A spec OpenAPI do MQD está incluída como conteúdo da seção da página " +
@@ -19,6 +19,7 @@ export const mqdConfig = {
     { pageId: "362578754", title: "MQD - Fluxo de Envio de Resultados" },
     { pageId: "362578786", title: "MQD - Fluxo de Atualização de Configuração" },
     { pageId: "362578818", title: "MQD - Fluxo de Validação" },
+    { pageId: "362578850", title: "MQD - Fluxo da Transmissora" },
     { pageId: "362578884", title: "MQD - Fluxo da Receptora" },
     { pageId: "362578918", title: "Documentação da API" },
     { pageId: "362578967", title: "Manual de Instalação" },

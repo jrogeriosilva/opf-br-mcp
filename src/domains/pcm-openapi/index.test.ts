@@ -45,13 +45,17 @@ describe("pcmOpenapiDomain", () => {
     expect(item!.detail).toHaveProperty("properties");
   });
 
-  it("resolve o schema do reporte de autorização CIBA", () => {
+  it.each([
+    ["client", "CibaBcAuthorizeClient", "authReqId"],
+    ["server", "CibaBcAuthorizeServer", "consentId"],
+  ])("resolve o schema de autorização CIBA para %s", (role, schema, field) => {
     const data = fixtureData();
-    const [summary] = pcmOpenapiDomain.search(data, undefined, { path: "/ciba/client/bc-authorize" });
-    expect(summary.id).toBe("pcm:POST /report-api/v2/ciba/client/bc-authorize");
+    const path = `/report-api/v2/ciba/${role}/bc-authorize`;
+    const [summary] = pcmOpenapiDomain.search(data, undefined, { path });
+    expect(summary?.id).toBe(`pcm:POST ${path}`);
     const operation = pcmOpenapiDomain.getItem(data, summary.id);
-    expect(operation?.refs).toContain("pcm:schema:CibaBcAuthorize");
-    expect(pcmOpenapiDomain.getItem(data, "pcm:schema:CibaBcAuthorize")?.detail)
-      .toHaveProperty("properties.authReqId");
+    expect(operation?.refs).toContain(`pcm:schema:${schema}`);
+    expect(pcmOpenapiDomain.getItem(data, `pcm:schema:${schema}`)?.detail)
+      .toHaveProperty(`properties.${field}`);
   });
 });

@@ -27,7 +27,20 @@ paths:
             schema:
               type: array
               items:
-                $ref: '#/components/schemas/CibaBcAuthorize'
+                $ref: '#/components/schemas/CibaBcAuthorizeClient'
+  /report-api/v2/ciba/server/bc-authorize:
+    post:
+      summary: Inclusão de report CIBA para autorização
+      tags:
+        - Ciba API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/CibaBcAuthorizeServer'
 components:
   schemas:
     ReportModel:
@@ -38,8 +51,13 @@ components:
       properties:
         reportId:
           type: string
-    CibaBcAuthorize:
+    CibaBcAuthorizeClient:
       type: object
       properties:
         authReqId:
+          type: string
+    CibaBcAuthorizeServer:
+      type: object
+      properties:
+        consentId:
           type: string

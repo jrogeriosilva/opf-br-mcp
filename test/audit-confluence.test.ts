@@ -47,10 +47,12 @@ describe("auditoria Confluence versionada", () => {
     { config: payments, root: "17375943", edition: "1767146118" },
     { config: automatic, root: "198410569", edition: "2114125830" },
     { config: enrollments, root: "141557761", edition: "2147418115" },
-    { config: accounts, root: "17371726", edition: "1738964993" },
+    { config: accounts, root: "17371726", edition: "1738965008" },
     { config: resources, root: "17369706", edition: "1267990529" },
   ])("compara os IDs locais de $config.id com a raiz OF $root", async ({ config, root, edition }) => {
-    const nodes = config.pages.map(({ pageId, title }) => node(pageId, edition, 2, title));
+    const nodes = config.pages
+      .filter(({ pageId }) => pageId !== edition)
+      .map(({ pageId, title }) => node(pageId, edition, 2, title));
     const get = source(root, [[node(edition, root, 1, `v${config.specVersion} - API`), ...nodes]],
       { [edition]: index, ...Object.fromEntries(config.pages.map(({ pageId }) => [pageId, rules])) });
 
